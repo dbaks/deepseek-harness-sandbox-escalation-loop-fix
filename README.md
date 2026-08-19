@@ -1,3 +1,5 @@
+由AI生成，请谨慎使用
+
 # DeepSeek Harness Sandbox Escalation Loop Fix
 
 This repository publishes the standalone patch for a tool-call loop observed with models that fill every optional tool argument, including GPT-5.6 Sol endpoints.
