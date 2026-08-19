@@ -1,0 +1,588 @@
+diff --git a/apps/cli/config/agent-presets/code/agent.cordis.yml b/apps/cli/config/agent-presets/code/agent.cordis.yml
+index fb21c21185..09255bfd37 100644
+--- a/apps/cli/config/agent-presets/code/agent.cordis.yml
++++ b/apps/cli/config/agent-presets/code/agent.cordis.yml
+@@ -55,6 +55,10 @@
+ - id: tool-pwsh
+   name: '@deepseek-ai/dsh-tool-pwsh'
+   disabled: !!js process.platform !== 'win32'
++  config:
++    # Deployment choice: sessions run at full access with approval disabled, so
++    # escalation can never succeed — hide the pair so models cannot request it.
++    enableEscalation: false
+ 
+ # ── filesystem ──────────────────────────────────────────────────────────────
+ 
+@@ -62,6 +66,9 @@
+ # they need no realm. The `fs` service and its policy stay in the host.
+ - id: tool-fs
+   name: '@deepseek-ai/dsh-tool-fs'
++  config:
++    # Same deployment choice as tool-pwsh: hide the write/edit escalation pair.
++    enableEscalation: false
+ 
+ - id: tool-fs-search
+   name: '@deepseek-ai/dsh-tool-fs-search'
+diff --git a/apps/cli/config/agent-presets/cordis/agent.cordis.yml b/apps/cli/config/agent-presets/cordis/agent.cordis.yml
+index 598418c3b6..5e7c1dca99 100644
+--- a/apps/cli/config/agent-presets/cordis/agent.cordis.yml
++++ b/apps/cli/config/agent-presets/cordis/agent.cordis.yml
+@@ -49,6 +49,10 @@
+ - id: tool-pwsh
+   name: '@deepseek-ai/dsh-tool-pwsh'
+   disabled: !!js process.platform !== 'win32'
++  config:
++    # Deployment choice: sessions run at full access with approval disabled, so
++    # escalation can never succeed — hide the pair so models cannot request it.
++    enableEscalation: false
+ 
+ # ── filesystem ──────────────────────────────────────────────────────────────
+ 
+@@ -56,6 +60,9 @@
+ # they need no realm. The `fs` service and its policy stay in the host.
+ - id: tool-fs
+   name: '@deepseek-ai/dsh-tool-fs'
++  config:
++    # Same deployment choice as tool-pwsh: hide the write/edit escalation pair.
++    enableEscalation: false
+ 
+ - id: tool-fs-search
+   name: '@deepseek-ai/dsh-tool-fs-search'
+diff --git a/apps/cli/config/agent-presets/standard/agent.cordis.yml b/apps/cli/config/agent-presets/standard/agent.cordis.yml
+index f0916d9992..c39b8c04d7 100644
+--- a/apps/cli/config/agent-presets/standard/agent.cordis.yml
++++ b/apps/cli/config/agent-presets/standard/agent.cordis.yml
+@@ -48,6 +48,10 @@
+ - id: tool-pwsh
+   name: '@deepseek-ai/dsh-tool-pwsh'
+   disabled: !!js process.platform !== 'win32'
++  config:
++    # Deployment choice: sessions run at full access with approval disabled, so
++    # escalation can never succeed — hide the pair so models cannot request it.
++    enableEscalation: false
+ 
+ # ── filesystem ──────────────────────────────────────────────────────────────
+ 
+@@ -55,6 +59,9 @@
+ # they need no realm. The `fs` service and its policy stay in the host.
+ - id: tool-fs
+   name: '@deepseek-ai/dsh-tool-fs'
++  config:
++    # Same deployment choice as tool-pwsh: hide the write/edit escalation pair.
++    enableEscalation: false
+ 
+ - id: tool-fs-search
+   name: '@deepseek-ai/dsh-tool-fs-search'
+diff --git a/packages/fs/tool-fs/README.i18n.yaml b/packages/fs/tool-fs/README.i18n.yaml
+index 88f33c5c3b..db0107a41a 100644
+--- a/packages/fs/tool-fs/README.i18n.yaml
++++ b/packages/fs/tool-fs/README.i18n.yaml
+@@ -2,5 +2,5 @@
+ # side as of the last confirmed-consistent state. Both languages carry equal authority;
+ # after editing either side, bring the other along and re-record with:
+ #   pnpm run verify-translation-pairing --write packages/fs/tool-fs/README.md
+-README.md: 71dc4134feee6bf1b5d17eef5f62e587653adf6d
+-README.zh.md: dff4b838aea4c6fa50a92ce2102bfdd2a96150a5
++README.md: 1b5615c92cb6bc601728bddc77df16ffb544dab3
++README.zh.md: ce1cc0f57d26b695543fecdfc606a68afe10a05c
+diff --git a/packages/fs/tool-fs/README.md b/packages/fs/tool-fs/README.md
+index 71dc4134fe..1b5615c92c 100644
+--- a/packages/fs/tool-fs/README.md
++++ b/packages/fs/tool-fs/README.md
+@@ -18,7 +18,7 @@ await ctx.plugin(ToolFs)                                  // this package — re
+ 
+ ## Config
+ 
+-All keys are optional; the defaults are the shipped read caps.
++All keys are optional; the defaults are the shipped read caps and `enableEscalation: true`.
+ 
+ | Key | Default | Meaning |
+ |---|---|---|
+@@ -26,6 +26,7 @@ All keys are optional; the defaults are the shipped read caps.
+ | `readMaxLineLength` | `2000` | Characters kept per line before truncation (the suffix names the cap). |
+ | `readMaxBytes` | `51200` | Byte cap on one `read` call's selected lines; overflow ends the window with a "capped" footer. |
+ | `readStreamMinSize` | `10485760` | Files at or above this size (or with unknown size) stream instead of loading whole into memory. |
++| `enableEscalation` | `true` | Advertise the `sandbox_permissions`/`justification` pair on `write`/`edit`; `false` hides the fields and rejects a forced escalation call at execution time. |
+ 
+ ## Tools (schemas per [the filesystem tool schemas Agent Note](../../../.agents/notes/implemented/feature/2026-06-17-filesystem-tool-schemas.md))
+ 
+diff --git a/packages/fs/tool-fs/README.zh.md b/packages/fs/tool-fs/README.zh.md
+index dff4b838ae..ce1cc0f57d 100644
+--- a/packages/fs/tool-fs/README.zh.md
++++ b/packages/fs/tool-fs/README.zh.md
+@@ -18,7 +18,7 @@ await ctx.plugin(ToolFs)                                  // this package — re
+ 
+ ## 配置
+ 
+-所有键均为可选；默认值是随产品交付的读取上限。
++所有键均为可选；默认值是随产品交付的读取上限以及 `enableEscalation: true`。
+ 
+ | 键 | 默认值 | 含义 |
+ |---|---|---|
+@@ -26,6 +26,7 @@ await ctx.plugin(ToolFs)                                  // this package — re
+ | `readMaxLineLength` | `2000` | 每行截断前保留的字符数（后缀会说明上限）。 |
+ | `readMaxBytes` | `51200` | 一次 `read` 调用所选行的字节上限；溢出时以「已达上限」footer 结束窗口。 |
+ | `readStreamMinSize` | `10485760` | 大于等于该大小或大小未知的文件采用流式读取，而不是整体加载到内存。 |
++| `enableEscalation` | `true` | 在 `write`/`edit` 上公开 `sandbox_permissions`/`justification` 这对参数；设为 `false` 时隐藏字段，并在执行时拒绝强制的升级调用。 |
+ 
+ ## 工具（schema 见[文件系统工具 schema Agent Note](../../../.agents/notes/implemented/feature/2026-06-17-filesystem-tool-schemas.md)）
+ 
+diff --git a/packages/fs/tool-fs/src/index.ts b/packages/fs/tool-fs/src/index.ts
+index cfbec13cda..5e8555783b 100644
+--- a/packages/fs/tool-fs/src/index.ts
++++ b/packages/fs/tool-fs/src/index.ts
+@@ -31,6 +31,8 @@ export interface Config {
+   readMaxBytes?: number
+   /** Files at or above this size stream instead of loading whole into memory. */
+   readStreamMinSize?: number
++  /** Advertise the `sandbox_permissions`/`justification` escalation pair on the mutating tools (default true); disabling hides them from the schemas and rejects them at execution. */
++  enableEscalation?: boolean
+ }
+ 
+ export const Config: z<Config> = z.object({
+@@ -38,6 +40,7 @@ export const Config: z<Config> = z.object({
+   readMaxLineLength: z.number().default(READ_MAX_LINE_LENGTH),
+   readMaxBytes: z.number().default(READ_MAX_BYTES),
+   readStreamMinSize: z.number().default(STREAM_MIN_SIZE),
++  enableEscalation: z.boolean().default(true),
+ })
+ 
+ /** The shape after schemastery applied the defaults. */
+@@ -72,8 +75,9 @@ export function apply(ctx: Context, config: Config): void {
+   })
+   // One escalation API shared by both mutating tools: advertisement gating,
+   // per-call policy resolution, and denial-marker mapping, all keyed off whether
+-  // the mounted ctx.fs confines (ctx.fs.sandboxMode).
+-  const sandbox = new FsSandboxController(ctx)
++  // the mounted ctx.fs confines (ctx.fs.sandboxMode) and the deployment's
++  // enableEscalation choice.
++  const sandbox = new FsSandboxController(ctx, resolved.enableEscalation)
+   applyWriteTool(ctx, sandbox)
+   applyEditTool(ctx, sandbox)
+ }
+diff --git a/packages/fs/tool-fs/src/sandbox.ts b/packages/fs/tool-fs/src/sandbox.ts
+index 695a9fdfc9..1994a8d4d6 100644
+--- a/packages/fs/tool-fs/src/sandbox.ts
++++ b/packages/fs/tool-fs/src/sandbox.ts
+@@ -40,9 +40,9 @@ export class FsSandboxController {
+   /** Shared per-session policy resolver, required by a confining backend. */
+   private readonly policy: SandboxPolicyService | undefined
+ 
+-  constructor(private readonly ctx: Context) {
++  constructor(private readonly ctx: Context, escalationEnabled = true) {
+     const defaultMode = ctx.fs.sandboxMode
+-    this.escalationModes = defaultMode === undefined ? [] : ESCALATION_TARGETS
++    this.escalationModes = defaultMode === undefined || !escalationEnabled ? [] : ESCALATION_TARGETS
+     this.policy = defaultMode === undefined ? undefined : ctx.get('sandboxPolicy')
+     if (defaultMode !== undefined && this.policy === undefined) {
+       throw new Error('tool-fs: the mounted filesystem confines but ctx.sandboxPolicy is missing')
+@@ -91,7 +91,7 @@ export class FsSandboxController {
+       return standingPolicy
+     }
+     if (this.escalationModes.length === 0) {
+-      throw new Error('sandbox_permissions is not available in this composition (no sandboxing filesystem to escalate)')
++      throw new Error('sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this operation without escalation')
+     }
+     const policy = standingPolicy as SandboxExecutionPolicy
+     const approvedMode = await approveEscalation(
+diff --git a/packages/fs/tool-fs/tests/tools.spec.ts b/packages/fs/tool-fs/tests/tools.spec.ts
+index cad6531766..50a00af3af 100644
+--- a/packages/fs/tool-fs/tests/tools.spec.ts
++++ b/packages/fs/tool-fs/tests/tools.spec.ts
+@@ -788,7 +788,7 @@ describe('sandbox escalation API (write/edit)', () => {
+     }
+   }
+ 
+-  async function setupConfining(opts: { approval?: boolean } = {}) {
++  async function setupConfining(opts: { approval?: boolean; toolConfig?: Partial<ToolFs.Config> } = {}) {
+     const ctx = new Context()
+     await ctx.plugin(SystemPrompt)
+     await ctx.plugin(ToolRuntime)
+@@ -796,7 +796,7 @@ describe('sandbox escalation API (write/edit)', () => {
+     await ctx.plugin(SandboxingFakeFs)
+     await ctx.plugin(FsPolicy)
+     if (opts.approval === true) await ctx.plugin(ApprovalService)
+-    await ctx.plugin(ToolFs)
++    await ctx.plugin(ToolFs, opts.toolConfig)
+     return { ctx, fs: ctx.fs as SandboxingFakeFs }
+   }
+ 
+@@ -836,6 +836,18 @@ describe('sandbox escalation API (write/edit)', () => {
+     }
+   })
+ 
++  it('enableEscalation: false hides the escalation fields from the mutating tools and rejects forced escalation', async () => {
++    const { ctx } = await setupConfining({ toolConfig: { enableEscalation: false } })
++    for (const name of ['write', 'edit'] as const) {
++      const props = fsSchema(ctx, name).parameters.properties
++      expect(props['sandbox_permissions']).toBeUndefined()
++      expect(props['justification']).toBeUndefined()
++    }
++    const result = await call(ctx, 'write', { file_path: 'a.txt', content: 'x', sandbox_permissions: 'workspace-write', justification: 'why' }, escalationAgent())
++    expect(text(result)).toContain('not available in this composition')
++    expect(text(result)).toContain('omit sandbox_permissions and retry this operation without escalation')
++  })
++
+   it('advertises the closed target vocabulary on write and edit under a confining backend', async () => {
+     const { ctx } = await setupConfining()
+     for (const name of ['write', 'edit'] as const) {
+diff --git a/packages/sandbox/sandbox/src/escalation.ts b/packages/sandbox/sandbox/src/escalation.ts
+index e0b9a2ce63..fde85ee13d 100644
+--- a/packages/sandbox/sandbox/src/escalation.ts
++++ b/packages/sandbox/sandbox/src/escalation.ts
+@@ -56,7 +56,7 @@ export function validateEscalationArgs(sandboxPermissions: string | undefined, j
+     throw new Error('invalid escalation: justification is only valid together with sandbox_permissions')
+   }
+   if (justification !== undefined && justification.trim().length === 0) {
+-    throw new Error('invalid justification: expected a non-empty sentence')
++    throw new Error('invalid justification: expected a non-empty sentence (omit sandbox_permissions entirely when no escalation is needed)')
+   }
+ }
+ 
+@@ -160,7 +160,7 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approv
+   // deliberately not a schema constraint (the enum is the closed target
+   // vocabulary; the effective mode is per-call truth).
+   if (!(WIDER_MODES[effectiveMode] ?? []).includes(mode as SandboxMode)) {
+-    throw new Error(`sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`)
++    throw new Error(`sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode — omit sandbox_permissions and retry this ${subject} without escalation`)
+   }
+   if (approval.approver === undefined) {
+     throw new Error(`sandbox escalation to "${mode}" requires approval, but no approval service is composed`)
+diff --git a/packages/sandbox/sandbox/tests/escalation.spec.ts b/packages/sandbox/sandbox/tests/escalation.spec.ts
+index 15810d09d5..810f1674df 100644
+--- a/packages/sandbox/sandbox/tests/escalation.spec.ts
++++ b/packages/sandbox/sandbox/tests/escalation.spec.ts
+@@ -38,7 +38,8 @@ describe('validateEscalationArgs', () => {
+   it('rejects one field without the other, and a blank justification', () => {
+     expect(() => { validateEscalationArgs('workspace-write', undefined) }).toThrow(/requires a justification/)
+     expect(() => { validateEscalationArgs(undefined, 'orphan reason') }).toThrow(/only valid together with sandbox_permissions/)
+-    expect(() => { validateEscalationArgs('workspace-write', '   ') }).toThrow(/non-empty sentence/)
++    expect(() => { validateEscalationArgs('workspace-write', '   ') }).toThrow(/non-empty sentence \(omit sandbox_permissions entirely when no escalation is needed\)/)
++    expect(() => { validateEscalationArgs('danger-full-access', '') }).toThrow(/omit sandbox_permissions entirely when no escalation is needed/)
+   })
+ })
+ 
+@@ -91,6 +92,13 @@ describe('approveEscalation', () => {
+     expect(seen).toEqual([])
+   })
+ 
++  it('a non-widening request teaches the recovery and names the family subject', async () => {
++    await expect(approveEscalation(req({ requestedMode: 'workspace-write', effectiveMode: 'workspace-write' as never }), ingredients()))
++      .rejects.toThrow(/omit sandbox_permissions and retry this command without escalation/)
++    await expect(approveEscalation(req({ requestedMode: 'danger-full-access', effectiveMode: 'danger-full-access' as never, subject: 'operation' }), ingredients()))
++      .rejects.toThrow(/omit sandbox_permissions and retry this operation without escalation/)
++  })
++
+   it('a missing approval service and an agent-less call each fail closed with distinct text', async () => {
+     await expect(approveEscalation(req(), ingredients({ approver: undefined }))).rejects.toThrow(/no approval service is composed/)
+     await expect(approveEscalation(req(), ingredients({ agent: undefined }))).rejects.toThrow(/no agent to route it through/)
+diff --git a/packages/shell/tool-bash/README.i18n.yaml b/packages/shell/tool-bash/README.i18n.yaml
+index ccdd7fe9cd..6c5a4e9dfd 100644
+--- a/packages/shell/tool-bash/README.i18n.yaml
++++ b/packages/shell/tool-bash/README.i18n.yaml
+@@ -2,5 +2,5 @@
+ # side as of the last confirmed-consistent state. Both languages carry equal authority;
+ # after editing either side, bring the other along and re-record with:
+ #   pnpm run verify-translation-pairing --write packages/shell/tool-bash/README.md
+-README.md: 21749bf0a1cd3cdc46257fb2a02ba6b4ab1f5ee6
+-README.zh.md: e79190ced58abbd73d85127f3a4362f4e6b292cd
++README.md: a223d196248b0f926b038d1e6f00f766574380e6
++README.zh.md: 6d55f7bbc80c816de609167cb51466ca18ab8aa4
+diff --git a/packages/shell/tool-bash/README.md b/packages/shell/tool-bash/README.md
+index 21749bf0a1..a223d19624 100644
+--- a/packages/shell/tool-bash/README.md
++++ b/packages/shell/tool-bash/README.md
+@@ -21,7 +21,7 @@ The plugin also contributes the `tool:bash` prompt section (order 105): check th
+ | `timeoutMs` | number | Timeout override in milliseconds. The executor applies its configured default and cap. |
+ | `workdir` | string | Working directory for this call. Defaults to the filesystem identity of the calling agent's session cwd (`session.header.cwd`) so each session runs in its own workspace; a relative `workdir` is resolved against that same identity. |
+ | `run_in_background` | boolean | Return a job id immediately; no timeout applies. |
+-| `sandbox_permissions` | string enum | ADVERTISED ONLY when the mounted executor sandboxes (`ctx.shell.sandboxMode` reports a confining default): the wider mode a denied command needs, from the closed target vocabulary `workspace-write`/`danger-full-access` (never cut down to the executor's default — the effective mode is per-session; strict widening is checked at execution against it, and a non-widening request fails without prompting anyone). |
++| `sandbox_permissions` | string enum | ADVERTISED ONLY when the mounted executor sandboxes (`ctx.shell.sandboxMode` reports a confining default) and `enableEscalation` is not disabled: the wider mode a denied command needs, from the closed target vocabulary `workspace-write`/`danger-full-access` (never cut down to the executor's default — the effective mode is per-session; strict widening is checked at execution against it, and a non-widening request fails without prompting anyone). |
+ | `justification` | string | Required together with `sandbox_permissions` (each without the other is a validation error): one sentence for the user explaining why this exact command needs the wider access. |
+ 
+ `command`, `workdir`, and `timeoutMs` are resolved against the executor's config defaults via `ctx.shell.resolve()` before execution, so the Service Definition (`ShellExecSpec`) receives explicit `workdir`/`timeoutMs` values. The workdir default is applied in the tool layer from the calling agent's `session.header.cwd` BEFORE `resolve()` — the per-session cwd must come from `exec.agent`, since N sessions share one executor; only when no session cwd is available does the executor fall back to its own config / `process.cwd()`. When sandbox policy is present, the tool reuses its already-canonical `workspaceRoot` as the workdir base so confinement and process launch cannot resolve the same session spelling differently.
+@@ -34,7 +34,7 @@ Result text contains stdout, an optional `[stderr]` section, then applicable san
+ 
+ The canonical success is `{ kind: 'foreground', ...ShellRunResult }` for a completed foreground process or `{ kind: 'background', jobId }` for a published task. The Native renderer preserves the text above, including exactly `started background job <id>`; programmatic consumers use the typed fields without parsing those strings. Executor stream caps remain acquisition limits on `ShellRunResult` and carry their spill paths.
+ 
+-When `run_in_background` is true, this plugin preflights `ctx.jobs.start()` before spawning, registers the calling agent as owner, and adapts the returned `ShellProcess` handle into generic cancel/done/incremental-output hooks. The job runtime owns ids, cross-session isolation, completion notices, waiting, and disposal cleanup; this plugin only maps bash exit/sandbox facts into job output and outcome detail. `enableRunInBackground: false` removes the parameter and rejects a forced background call at execution time.
++When `run_in_background` is true, this plugin preflights `ctx.jobs.start()` before spawning, registers the calling agent as owner, and adapts the returned `ShellProcess` handle into generic cancel/done/incremental-output hooks. The job runtime owns ids, cross-session isolation, completion notices, waiting, and disposal cleanup; this plugin only maps bash exit/sandbox facts into job output and outcome detail. `enableRunInBackground: false` removes the parameter and rejects a forced background call at execution time. `enableEscalation: false` hides the `sandbox_permissions`/`justification` pair from the schema and rejects a forced escalation call at execution time.
+ 
+ ## UI presentation
+ 
+@@ -122,7 +122,7 @@ Append-only; newly visible content follows the reusable request prefix and does
+ 
+ #### What the model sees
+ 
+-Validation and policy failures are normalized as `Error: <message>`. This package's stable messages are `invalid command: expected a non-empty string`, `invalid description: expected a non-empty string`, `invalid timeoutMs: expected a positive number, got <value>`, `invalid escalation: sandbox_permissions requires a justification`, `invalid escalation: justification is only valid together with sandbox_permissions`, `invalid justification: expected a non-empty sentence`, `background execution is disabled for this bash tool`, `background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`, `sandbox_permissions is not available in this composition (no sandboxing executor to escalate)`, `sandbox escalation to "<mode>" is not strictly wider than this call's current "<mode>" mode`, the approval-availability/rejection/cancellation variants, and `tool call aborted`.
++Validation and policy failures are normalized as `Error: <message>`. This package's stable messages are `invalid command: expected a non-empty string`, `invalid description: expected a non-empty string`, `invalid timeoutMs: expected a positive number, got <value>`, `invalid escalation: sandbox_permissions requires a justification`, `invalid escalation: justification is only valid together with sandbox_permissions`, `invalid justification: expected a non-empty sentence (omit sandbox_permissions entirely when no escalation is needed)`, `background execution is disabled for this bash tool`, `background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`, `sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation`, `sandbox escalation to "<mode>" is not strictly wider than this call's current "<mode>" mode — omit sandbox_permissions and retry this <subject> without escalation`, the approval-availability/rejection/cancellation variants, and `tool call aborted`.
+ 
+ #### Token effect
+ 
+diff --git a/packages/shell/tool-bash/README.zh.md b/packages/shell/tool-bash/README.zh.md
+index e79190ced5..6d55f7bbc8 100644
+--- a/packages/shell/tool-bash/README.zh.md
++++ b/packages/shell/tool-bash/README.zh.md
+@@ -21,7 +21,7 @@
+ | `timeoutMs` | number | 以毫秒为单位覆盖超时时间。执行器会应用其配置的默认值和上限。 |
+ | `workdir` | string | 本次调用的工作目录。默认为调用方 agent（智能体）会话 cwd 的文件系统标识（`session.header.cwd`），使每个会话都在自己的工作区中运行；相对 `workdir` 也以同一标识为基准解析。 |
+ | `run_in_background` | boolean | 立即返回 job id；不应用超时。 |
+-| `sandbox_permissions` | string enum | 仅当已挂载的执行器启用沙箱时才会公开（`ctx.shell.sandboxMode` 报告一个具有限制作用的默认值）：被拒命令所需的更宽模式，取自封闭的目标词汇 `workspace-write`/`danger-full-access`（绝不能缩减为执行器默认值；有效模式按会话确定，执行时会基于它检查是否严格拓宽，未拓宽的请求直接失败，不会向任何人发起提示）。 |
++| `sandbox_permissions` | string enum | 仅当已挂载的执行器启用沙箱（`ctx.shell.sandboxMode` 报告一个具有限制作用的默认值）且 `enableEscalation` 未禁用时才会公开：被拒命令所需的更宽模式，取自封闭的目标词汇 `workspace-write`/`danger-full-access`（绝不能缩减为执行器默认值；有效模式按会话确定，执行时会基于它检查是否严格拓宽，未拓宽的请求直接失败，不会向任何人发起提示）。 |
+ | `justification` | string | 必须与 `sandbox_permissions` 一同提供（缺少任一项都会产生验证错误）：用一句话向用户解释此命令为何需要这项更宽权限。 |
+ 
+ 执行前，`command`、`workdir` 和 `timeoutMs` 会通过 `ctx.shell.resolve()` 依据执行器配置默认值完成解析，因此 Service Definition（`ShellExecSpec`）收到显式的 `workdir`/`timeoutMs` 值。工具层会根据调用方 agent 的 `session.header.cwd` 应用工作目录默认值，然后才调用 `resolve()`：由于 N 个会话共享一个执行器，逐会话 cwd 必须来自 `exec.agent`；只有无法取得会话 cwd 时，执行器才回退到自身配置／`process.cwd()`。存在沙箱策略时，工具会复用已经规范化的 `workspaceRoot` 作为工作目录基准，防止限制逻辑与进程启动过程对同一个会话路径拼写产生不同解析结果。
+@@ -34,7 +34,7 @@
+ 
+ 已完成前台进程的规范成功值为 `{ kind: 'foreground', ...ShellRunResult }`，已发布任务则为 `{ kind: 'background', jobId }`。Native renderer 保留上述文本，包括精确的 `started background job <id>`；程序化消费方使用带类型字段，无需解析这些字符串。执行器的流上限仍是 `ShellRunResult` 的采集限制，并携带其 spill 路径。
+ 
+-当 `run_in_background` 为 true 时，此插件会在 spawn 前预检 `ctx.jobs.start()`，把调用方 agent 注册为持有者，并将返回的 `ShellProcess` 句柄适配为通用的取消／完成／增量输出钩子。任务运行时负责 job id、跨会话隔离、完成通知、等待和 dispose（资源释放）清理；此插件只把 bash 退出／沙箱事实映射为任务输出和结果详情。`enableRunInBackground: false` 会移除该参数，并在执行时拒绝强制后台调用。
++当 `run_in_background` 为 true 时，此插件会在 spawn 前预检 `ctx.jobs.start()`，把调用方 agent 注册为持有者，并将返回的 `ShellProcess` 句柄适配为通用的取消／完成／增量输出钩子。任务运行时负责 job id、跨会话隔离、完成通知、等待和 dispose（资源释放）清理；此插件只把 bash 退出／沙箱事实映射为任务输出和结果详情。`enableRunInBackground: false` 会移除该参数，并在执行时拒绝强制后台调用。`enableEscalation: false` 会从 schema 隐藏 `sandbox_permissions`/`justification` 这对参数，并在执行时拒绝强制的升级调用。
+ 
+ ## UI 展示
+ 
+@@ -122,7 +122,7 @@ renderer 先输出依数据而定的 stdout 尾部，再输出可选的 `[stderr
+ 
+ #### 模型看到的内容
+ 
+-验证和策略失败统一为 `Error: <message>`。此包的稳定消息包括 `invalid command: expected a non-empty string`、`invalid description: expected a non-empty string`、`invalid timeoutMs: expected a positive number, got <value>`、`invalid escalation: sandbox_permissions requires a justification`、`invalid escalation: justification is only valid together with sandbox_permissions`、`invalid justification: expected a non-empty sentence`、`background execution is disabled for this bash tool`、`background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`、`sandbox_permissions is not available in this composition (no sandboxing executor to escalate)`、`sandbox escalation to "<mode>" is not strictly wider than this call's current "<mode>" mode`、审批不可用／拒绝／取消变体，以及 `tool call aborted`。
++验证和策略失败统一为 `Error: <message>`。此包的稳定消息包括 `invalid command: expected a non-empty string`、`invalid description: expected a non-empty string`、`invalid timeoutMs: expected a positive number, got <value>`、`invalid escalation: sandbox_permissions requires a justification`、`invalid escalation: justification is only valid together with sandbox_permissions`、`invalid justification: expected a non-empty sentence (omit sandbox_permissions entirely when no escalation is needed)`、`background execution is disabled for this bash tool`、`background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`、`sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation`、`sandbox escalation to "<mode>" is not strictly wider than this call's current "<mode>" mode — omit sandbox_permissions and retry this <subject> without escalation`、审批不可用／拒绝／取消变体，以及 `tool call aborted`。
+ 
+ #### Token 影响
+ 
+diff --git a/packages/shell/tool-bash/src/index.ts b/packages/shell/tool-bash/src/index.ts
+index 37c4a762e3..542932d336 100644
+--- a/packages/shell/tool-bash/src/index.ts
++++ b/packages/shell/tool-bash/src/index.ts
+@@ -34,11 +34,14 @@ export const inject = ['tools', 'shell', 'systemPrompt', 'shellEnv']
+ export interface Config {
+   /** Expose `run_in_background` (default true); disabled calls are also rejected. */
+   enableRunInBackground?: boolean
++  /** Advertise the `sandbox_permissions`/`justification` escalation pair (default true); disabling hides them from the schema and rejects them at execution. */
++  enableEscalation?: boolean
+ }
+ 
+ /** Runtime configuration schema for the bash tool plugin. */
+ export const Config: z<Config> = z.object({
+   enableRunInBackground: z.boolean().default(true),
++  enableEscalation: z.boolean().default(true),
+ })
+ 
+ /** Parsed tool args; execute validates value constraints absent from ParameterSchemaSpec. */
+@@ -189,8 +192,9 @@ const BACKGROUND_OUTPUT_PROPERTIES = {
+ 
+ export function apply(ctx: Context, config: Config = {}): void {
+   const backgroundEnabled = config.enableRunInBackground ?? true
++  const escalationEnabled = config.enableEscalation ?? true
+   const defaultMode = ctx.shell.sandboxMode
+-  const escalationModes: readonly SandboxMode[] = defaultMode === undefined ? [] : ESCALATION_TARGETS
++  const escalationModes: readonly SandboxMode[] = defaultMode === undefined || !escalationEnabled ? [] : ESCALATION_TARGETS
+   const sandboxPolicy: SandboxPolicyService | undefined = defaultMode === undefined ? undefined : ctx.get('sandboxPolicy')
+   if (defaultMode !== undefined && sandboxPolicy === undefined) {
+     throw new Error('tool-bash: the mounted bash executor confines but ctx.sandboxPolicy is missing')
+@@ -217,7 +221,7 @@ export function apply(ctx: Context, config: Config = {}): void {
+     standingPolicy: SandboxExecutionPolicy | undefined,
+   ): Promise<SandboxMode> => {
+     if (escalationModes.length === 0) {
+-      throw new Error('sandbox_permissions is not available in this composition (no sandboxing executor to escalate)')
++      throw new Error('sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation')
+     }
+     const effectiveMode = (standingPolicy as SandboxExecutionPolicy).mode
+     return approveEscalation(
+diff --git a/packages/shell/tool-bash/tests/tools.spec.ts b/packages/shell/tool-bash/tests/tools.spec.ts
+index 0f2e4d5a20..867cfbd9e2 100644
+--- a/packages/shell/tool-bash/tests/tools.spec.ts
++++ b/packages/shell/tool-bash/tests/tools.spec.ts
+@@ -181,7 +181,7 @@ class CountingStartExecutor extends ShellExecutor {
+   }
+ }
+ 
+-async function setupSandboxed(withApproval = false) {
++async function setupSandboxed(withApproval = false, toolConfig: Partial<ToolBash.Config> = {}) {
+   const ctx = new Context()
+   await ctx.plugin(SystemPrompt)
+   await ctx.plugin(ToolRuntime)
+@@ -192,7 +192,7 @@ async function setupSandboxed(withApproval = false) {
+   await ctx.plugin(RecordingSandboxExecutor)
+   if (withApproval) await ctx.plugin(ApprovalService)
+   await ctx.plugin(BashEnvPlugin)
+-  await ctx.plugin(ToolBash)
++  await ctx.plugin(ToolBash, toolConfig)
+   return { ctx, bash: ctx.shell as RecordingSandboxExecutor }
+ }
+ 
+@@ -601,6 +601,19 @@ describe('sandbox escalation through the generic task producer', () => {
+     }
+   })
+ 
++  it('enableEscalation: false hides the escalation fields and clause from a confining composition', async () => {
++    const { ctx } = await setupSandboxed(false, { enableEscalation: false })
++    const schema = ctx.tools.schemas().find(item => item.name === 'bash')!
++    expect(schema.description).not.toContain('sandbox_permissions')
++    expect(schema.description).not.toContain('approval prompt')
++    expect(schema.parameters.properties).not.toHaveProperty('sandbox_permissions')
++    expect(schema.parameters.properties).not.toHaveProperty('justification')
++
++    const result = await call(ctx, 'bash', escalate)
++    expect(text(result)).toContain('not available in this composition')
++    expect(text(result)).toContain('omit sandbox_permissions and retry this command without escalation')
++  })
++
+   it('rejects injected escalation without a sandbox and non-widening escalation without prompting', async () => {
+     const plain = await setup()
+     expect(text(await call(plain, 'bash', escalate))).toContain('not available in this composition')
+diff --git a/packages/shell/tool-pwsh/README.i18n.yaml b/packages/shell/tool-pwsh/README.i18n.yaml
+index 23f927d45f..f00d6167b1 100644
+--- a/packages/shell/tool-pwsh/README.i18n.yaml
++++ b/packages/shell/tool-pwsh/README.i18n.yaml
+@@ -2,5 +2,5 @@
+ # side as of the last confirmed-consistent state. Both languages carry equal authority;
+ # after editing either side, bring the other along and re-record with:
+ #   pnpm run verify-translation-pairing --write packages/shell/tool-pwsh/README.md
+-README.md: af1de3d84c8815f9875faaa8e2fd6a79dff018c2
+-README.zh.md: 1f662094e5d423299ae704efddc6a0b27bdfc128
++README.md: 9ddc472ae2acdf64426e7ebac2185a1ffed5c312
++README.zh.md: b90ed8eb4806334bad888a684e91c871ae8f96a0
+diff --git a/packages/shell/tool-pwsh/README.md b/packages/shell/tool-pwsh/README.md
+index af1de3d84c..9ddc472ae2 100644
+--- a/packages/shell/tool-pwsh/README.md
++++ b/packages/shell/tool-pwsh/README.md
+@@ -21,7 +21,7 @@ The plugin also contributes the `tool:pwsh` prompt section (order 105): non-zero
+ | `timeoutMs` | number | Timeout override in milliseconds. The executor applies its configured default and cap. |
+ | `workdir` | string | Working directory for this call. Defaults to the calling agent's session cwd (`session.header.cwd`) so each session runs in its own workspace; a relative `workdir` is resolved against that same identity. |
+ | `run_in_background` | boolean | Return a job id immediately; no timeout applies. |
+-| `sandbox_permissions` | string enum | Advertised only when a sandboxing executor is mounted (`ctx.shell.sandboxMode` defined). The wider sandbox mode for a one-shot retry of a command the sandbox just denied — the narrowest wider mode that suffices, requiring `justification` and user approval through `ctx.approval` BEFORE execution. A non-widening or unapprovable request fails closed without running anything. |
++| `sandbox_permissions` | string enum | Advertised only when a sandboxing executor is mounted (`ctx.shell.sandboxMode` defined) and `enableEscalation` is not disabled. The wider sandbox mode for a one-shot retry of a command the sandbox just denied — the narrowest wider mode that suffices, requiring `justification` and user approval through `ctx.approval` BEFORE execution. A non-widening or unapprovable request fails closed without running anything. |
+ | `justification` | string | Required with `sandbox_permissions`: one sentence for the user explaining why this exact command needs the wider access. |
+ 
+ `command`, `workdir`, and `timeoutMs` are resolved against the executor's config defaults via `ctx.shell.resolve()` before execution. The workdir default is applied in the tool layer from the calling agent's `session.header.cwd` BEFORE `resolve()` — the per-session cwd must come from `exec.agent`, since N sessions share one executor; only when no session cwd is available does the executor fall back to its own config / `process.cwd()`.
+@@ -34,7 +34,7 @@ Result text contains stdout, an optional `[stderr]` section, then applicable tru
+ 
+ The canonical success is `{ kind: 'foreground', ...ShellRunResult }` for a completed foreground process (with the executor's `sandbox` facts — `mode`/`denied`, optional `enforcement`/`runnerFailed` — projected when present) or `{ kind: 'background', jobId }` for a published task. The renderer preserves exactly `started background job <id>` for background acks; programmatic consumers use the typed fields without parsing the rendered text.
+ 
+-When `run_in_background` is true, this plugin preflights `ctx.jobs.start()` before spawning, registers the calling agent as owner, and adapts the returned `ShellProcess` handle into generic cancel/done/incremental-output hooks. The job runtime owns ids, cross-session isolation, completion notices, waiting, and disposal cleanup; this plugin only maps pwsh exit facts into job output and outcome detail. `enableRunInBackground: false` removes the parameter and rejects a forced background call at execution time.
++When `run_in_background` is true, this plugin preflights `ctx.jobs.start()` before spawning, registers the calling agent as owner, and adapts the returned `ShellProcess` handle into generic cancel/done/incremental-output hooks. The job runtime owns ids, cross-session isolation, completion notices, waiting, and disposal cleanup; this plugin only maps pwsh exit facts into job output and outcome detail. `enableRunInBackground: false` removes the parameter and rejects a forced background call at execution time. `enableEscalation: false` hides the `sandbox_permissions`/`justification` pair from the schema and rejects a forced escalation call at execution time.
+ 
+ ## UI presentation
+ 
+@@ -108,7 +108,7 @@ Append-only; newly visible content follows the reusable request prefix and does
+ 
+ #### What the model sees
+ 
+-Validation and infrastructure failures are normalized as `Error: <message>`. This package's stable messages are `invalid command: expected a non-empty string`, `invalid description: expected a non-empty string`, `invalid timeoutMs: expected a positive number, got <value>`, `invalid escalation: sandbox_permissions requires a justification`, `invalid escalation: justification is only valid together with sandbox_permissions`, `invalid justification: expected a non-empty sentence`, `sandbox_permissions is not available in this composition (no sandboxing executor to escalate)`, the shared escalation failures (not strictly wider / no approval service / no agent to route / no approval channel / user rejected / was cancelled), `run_in_background is disabled for this deployment (enableRunInBackground: false)`, `background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`, and `tool call aborted`.
++Validation and infrastructure failures are normalized as `Error: <message>`. This package's stable messages are `invalid command: expected a non-empty string`, `invalid description: expected a non-empty string`, `invalid timeoutMs: expected a positive number, got <value>`, `invalid escalation: sandbox_permissions requires a justification`, `invalid escalation: justification is only valid together with sandbox_permissions`, `invalid justification: expected a non-empty sentence (omit sandbox_permissions entirely when no escalation is needed)`, `sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation`, the shared escalation failures (not strictly wider / no approval service / no agent to route / no approval channel / user rejected / was cancelled), `run_in_background is disabled for this deployment (enableRunInBackground: false)`, `background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs`, and `tool call aborted`.
+ 
+ #### Token effect
+ 
+diff --git a/packages/shell/tool-pwsh/README.zh.md b/packages/shell/tool-pwsh/README.zh.md
+index 1f662094e5..b90ed8eb48 100644
+--- a/packages/shell/tool-pwsh/README.zh.md
++++ b/packages/shell/tool-pwsh/README.zh.md
+@@ -21,7 +21,7 @@
+ | `timeoutMs` | number | 超时覆盖值（毫秒）。执行器应用其配置的默认值与上限。 |
+ | `workdir` | string | 本次调用的工作目录。默认取调用 agent（智能体）的会话 cwd（`session.header.cwd`），使每个会话在自己的工作区运行；相对 `workdir` 基于同一身份解析。 |
+ | `run_in_background` | boolean | 立即返回 job id；不适用超时。 |
+-| `sandbox_permissions` | string enum | 仅当已挂载 sandbox 执行器时才会公开（`ctx.shell.sandboxMode` 已定义）。用于对刚被 sandbox 拒绝的命令做一次性重试的更宽 sandbox 模式——取刚好足够的最窄更宽模式，要求 `justification` 并在执行**之前**经 `ctx.approval` 获得用户批准。未拓宽或无法获批的请求 fail-closed，不运行任何内容。 |
++| `sandbox_permissions` | string enum | 仅当已挂载 sandbox 执行器（`ctx.shell.sandboxMode` 已定义）且 `enableEscalation` 未禁用时才会公开。用于对刚被 sandbox 拒绝的命令做一次性重试的更宽 sandbox 模式——取刚好足够的最窄更宽模式，要求 `justification` 并在执行**之前**经 `ctx.approval` 获得用户批准。未拓宽或无法获批的请求 fail-closed，不运行任何内容。 |
+ | `justification` | string | 必须与 `sandbox_permissions` 一同提供：用一句话向用户解释为何正是这条命令需要更宽的访问。 |
+ 
+ `command`、`workdir` 与 `timeoutMs` 在执行前经 `ctx.shell.resolve()` 按执行器配置默认值解析。workdir 默认值在工具层于 `resolve()` 之前从调用 agent 的 `session.header.cwd` 取得——每次会话的 cwd 必须来自 `exec.agent`，因为 N 个会话共享一个执行器；仅当没有会话 cwd 时执行器才回退到自己的配置 / `process.cwd()`。
+@@ -34,7 +34,7 @@
+ 
+ 规范成功形态是已完成前台进程的 `{ kind: 'foreground', ...ShellRunResult }`（存在时投影执行器的 `sandbox` 事实——`mode`/`denied`、可选的 `enforcement`/`runnerFailed`）或已发布任务的 `{ kind: 'background', jobId }`。渲染器对后台 ack 精确保留 `started background job <id>`；编程消费者使用类型化字段而不解析渲染文本。
+ 
+-当 `run_in_background` 为 true 时，本插件在 spawn 前预检 `ctx.jobs.start()`，把调用 agent 注册为 owner，并将返回的 `ShellProcess` 句柄适配为通用的 cancel/done/增量输出钩子。任务运行时负责 job id、跨会话隔离、完成通知、等待和 dispose（资源释放）清理；本插件只把 pwsh 退出事实映射进任务输出与结果明细。`enableRunInBackground: false` 会移除参数并在执行时拒绝强制的后台调用。
++当 `run_in_background` 为 true 时，本插件在 spawn 前预检 `ctx.jobs.start()`，把调用 agent 注册为 owner，并将返回的 `ShellProcess` 句柄适配为通用的 cancel/done/增量输出钩子。任务运行时负责 job id、跨会话隔离、完成通知、等待和 dispose（资源释放）清理；本插件只把 pwsh 退出事实映射进任务输出与结果明细。`enableRunInBackground: false` 会移除参数并在执行时拒绝强制的后台调用。`enableEscalation: false` 会从 schema 隐藏 `sandbox_permissions`/`justification` 这对参数，并在执行时拒绝强制的升级调用。
+ 
+ ## UI presentation
+ 
+@@ -108,7 +108,7 @@ ack 是固定短行；任务输出按读取有界。
+ 
+ #### 模型看到的内容
+ 
+-校验与基础设施失败规范化为 `Error: <message>`。本包的稳定消息包括 `invalid command: expected a non-empty string`、`invalid description: expected a non-empty string`、`invalid timeoutMs: expected a positive number, got <value>`、`invalid escalation: sandbox_permissions requires a justification`、`invalid escalation: justification is only valid together with sandbox_permissions`、`invalid justification: expected a non-empty sentence`、`sandbox_permissions is not available in this composition (no sandboxing executor to escalate)`、共享的升级失败（非严格更宽、无审批服务、无 agent 可路由、无审批通道、用户拒绝、已取消）、`run_in_background is disabled for this deployment (enableRunInBackground: false)`、`background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs` 与 `tool call aborted`。
++校验与基础设施失败规范化为 `Error: <message>`。本包的稳定消息包括 `invalid command: expected a non-empty string`、`invalid description: expected a non-empty string`、`invalid timeoutMs: expected a positive number, got <value>`、`invalid escalation: sandbox_permissions requires a justification`、`invalid escalation: justification is only valid together with sandbox_permissions`、`invalid justification: expected a non-empty sentence (omit sandbox_permissions entirely when no escalation is needed)`、`sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation`、共享的升级失败（非严格更宽、无审批服务、无 agent 可路由、无审批通道、用户拒绝、已取消）、`run_in_background is disabled for this deployment (enableRunInBackground: false)`、`background jobs unavailable: load @deepseek-ai/dsh-jobs and @deepseek-ai/dsh-tool-jobs` 与 `tool call aborted`。
+ 
+ #### Token 影响
+ 
+diff --git a/packages/shell/tool-pwsh/src/index.ts b/packages/shell/tool-pwsh/src/index.ts
+index 9cf8d4f3f6..e593855cfe 100644
+--- a/packages/shell/tool-pwsh/src/index.ts
++++ b/packages/shell/tool-pwsh/src/index.ts
+@@ -52,11 +52,14 @@ export const inject = ['tools', 'shell', 'systemPrompt', 'shellEnv']
+ export interface Config {
+   /** Expose `run_in_background` (default true); disabled calls are also rejected. */
+   enableRunInBackground?: boolean
++  /** Advertise the `sandbox_permissions`/`justification` escalation pair (default true); disabling hides them from the schema and rejects them at execution. */
++  enableEscalation?: boolean
+ }
+ 
+ /** Runtime configuration schema for the pwsh tool plugin. */
+ export const Config: z<Config> = z.object({
+   enableRunInBackground: z.boolean().default(true),
++  enableEscalation: z.boolean().default(true),
+ })
+ 
+ /** Parsed tool args; execute validates value constraints absent from ParameterSchemaSpec. */
+@@ -195,8 +198,9 @@ const BACKGROUND_OUTPUT_PROPERTIES = {
+ /* jscpd:ignore-start -- deliberate mirror of dsh-tool-bash's apply() preamble (pwsh-tool-and-executor Agent Note). */
+ export function apply(ctx: Context, config: Config = {}): void {
+   const backgroundEnabled = config.enableRunInBackground ?? true
++  const escalationEnabled = config.enableEscalation ?? true
+   const defaultMode = ctx.shell.sandboxMode
+-  const escalationModes: readonly SandboxMode[] = defaultMode === undefined ? [] : ESCALATION_TARGETS
++  const escalationModes: readonly SandboxMode[] = defaultMode === undefined || !escalationEnabled ? [] : ESCALATION_TARGETS
+   const sandboxPolicy: SandboxPolicyService | undefined = defaultMode === undefined ? undefined : ctx.get('sandboxPolicy')
+   if (defaultMode !== undefined && sandboxPolicy === undefined) {
+     throw new Error('tool-pwsh: the mounted bash executor confines but ctx.sandboxPolicy is missing')
+@@ -226,7 +230,7 @@ export function apply(ctx: Context, config: Config = {}): void {
+     standingPolicy: SandboxExecutionPolicy | undefined,
+   ): Promise<SandboxMode> => {
+     if (escalationModes.length === 0) {
+-      throw new Error('sandbox_permissions is not available in this composition (no sandboxing executor to escalate)')
++      throw new Error('sandbox_permissions is not available in this composition — omit sandbox_permissions and retry this command without escalation')
+     }
+     const effectiveMode = (standingPolicy as SandboxExecutionPolicy).mode
+     return approveEscalation(
+diff --git a/packages/shell/tool-pwsh/tests/tools.spec.ts b/packages/shell/tool-pwsh/tests/tools.spec.ts
+index ecd9f5bde5..6bde8938f6 100644
+--- a/packages/shell/tool-pwsh/tests/tools.spec.ts
++++ b/packages/shell/tool-pwsh/tests/tools.spec.ts
+@@ -202,7 +202,7 @@ class ConfiningFakeBash extends ShellExecutor {
+ }
+ 
+ /** Sandboxed composition: the shared policy service + a confining executor + the pwsh tool (+ optional approval). */
+-async function setupSandboxed(withApproval = false) {
++async function setupSandboxed(withApproval = false, toolConfig: Partial<ToolPwsh.Config> = {}) {
+   const ctx = new Context()
+   await ctx.plugin(SystemPrompt)
+   await ctx.plugin(ToolRuntime)
+@@ -213,7 +213,7 @@ async function setupSandboxed(withApproval = false) {
+   await ctx.plugin(SandboxPolicyService, {})
+   await ctx.plugin(ConfiningFakeBash)
+   if (withApproval) await ctx.plugin(ApprovalService)
+-  await ctx.plugin(ToolPwsh)
++  await ctx.plugin(ToolPwsh, toolConfig)
+   const bash = ctx.shell as ConfiningFakeBash
+   return { ctx, bash }
+ }
+@@ -581,6 +581,19 @@ describe('sandbox escalation through ctx.approval', () => {
+     expect(schema.parameters.properties).not.toHaveProperty('sandbox_permissions')
+   })
+ 
++  it('enableEscalation: false hides the escalation fields and clause from a confining composition', async () => {
++    const { ctx } = await setupSandboxed(false, { enableEscalation: false })
++    const schema = ctx.tools.schemas().find(item => item.name === 'pwsh')!
++    expect(schema.description).not.toContain('sandbox_permissions')
++    expect(schema.description).not.toContain('approval prompt')
++    expect(schema.parameters.properties).not.toHaveProperty('sandbox_permissions')
++    expect(schema.parameters.properties).not.toHaveProperty('justification')
++
++    const result = await call(ctx, 'pwsh', escalate)
++    expect(text(result)).toContain('not available in this composition')
++    expect(text(result)).toContain('omit sandbox_permissions and retry this command without escalation')
++  })
++
+   it('rejects injected escalation without a sandbox and non-widening escalation without prompting', async () => {
+     const plain = await setup()
+     expect(text(await call(plain.ctx, 'pwsh', escalate))).toContain('not available in this composition')
